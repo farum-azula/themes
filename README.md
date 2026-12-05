@@ -17,7 +17,7 @@ Spring for Dart (built with `neon_ui` and `themes/code.yml` from here).
 
 | File | What |
 |---|---|
-| [`themes/code.yml`](themes/code.yml) | The languages of code blocks (`syntax.*`): Dart, Java, YAML, properties, shell, JSON |
+| [`themes/code.yml`](themes/code.yml) | The languages of code blocks (`syntax.*`): Dart, Java, YAML, properties, shell, JSON, XML (also `html`, `svg`), an A2UI reply (`a2ui`: its text with JSON or Express) |
 
 A theme file is downloaded by the app, for every theme with `source` on
 `spring.flutter.theme`, or as one theme with `themes.<name>.source`:

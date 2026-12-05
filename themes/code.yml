@@ -85,3 +85,31 @@ spring:
             - { match: '-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b', kind: number }
             - { match: '\b(?:true|false|null)\b', kind: keyword }
             - { match: '[{}\[\],:]', kind: punctuation }
+
+        xml:
+          aliases: [html, svg]
+          rules:
+            - { match: '<!--[\s\S]*?-->', kind: comment }
+            - { match: '<!\[CDATA\[[\s\S]*?\]\]>', kind: string }
+            - { match: '<\?[\s\S]*?\?>|<![A-Za-z][^>]*>', kind: annotation }
+            - { match: '</?|/?>', kind: punctuation }
+            - { match: '(?<=</?)[A-Za-z_][\w:.-]*', kind: type }
+            - { match: '[A-Za-z_][\w:.-]*(?=\s*=\s*["''])(?=[^<>]*>)', kind: key }
+            - { match: '=(?=\s*["''])(?=[^<>]*>)', kind: punctuation }
+            - { match: '(?<==\s*)(?:"[^"]*"|''[^'']*'')(?=[^<>]*>)', kind: string }
+            - { match: '&(?:#\d+|#x[0-9a-fA-F]+|[A-Za-z][\w.-]*);', kind: variable }
+
+        # A model's A2UI reply: its text, then <a2ui-json> with JSON messages
+        # or <a2ui> with Express (A2UI's compact format); also Express alone.
+        a2ui:
+          aliases: [express]
+          rules:
+            - { match: '</?a2ui(?:-json)?>', kind: annotation }
+            - { match: '"(?:\\.|[^"\\\n])*"(?=\s*:)', kind: key }
+            - { match: '"(?:\\.|[^"\\\n])*"', kind: string }
+            - { match: '(?<=^[ \t]*)[A-Za-z_][A-Za-z0-9_]*(?=[ \t]*=)', kind: variable }
+            - { match: '[A-Za-z_][A-Za-z0-9_]*(?=[ \t]*=)', kind: key }
+            - { match: '[A-Za-z_][A-Za-z0-9_]*(?=\()', kind: type }
+            - { match: '-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b', kind: number }
+            - { match: '\b(?:true|false|null)\b', kind: keyword }
+            - { match: '[{}\[\](),:=]', kind: punctuation }

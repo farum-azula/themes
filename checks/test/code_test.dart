@@ -178,6 +178,78 @@ void main() {
       ]);
     });
 
+    test('XML', () {
+      expect(
+        _tokens(
+          '<!-- c -->\n<dependency scope="test">\n'
+              '  <groupId>org.x</groupId>&amp;\n</dependency>',
+          'xml',
+        ),
+        [
+          ('<!-- c -->', CodeTokenKind.comment),
+          ('<', CodeTokenKind.punctuation),
+          ('dependency', CodeTokenKind.type),
+          ('scope', CodeTokenKind.key),
+          ('=', CodeTokenKind.punctuation),
+          ('"test"', CodeTokenKind.string),
+          ('>', CodeTokenKind.punctuation),
+          ('<', CodeTokenKind.punctuation),
+          ('groupId', CodeTokenKind.type),
+          ('>', CodeTokenKind.punctuation),
+          ('</', CodeTokenKind.punctuation),
+          ('groupId', CodeTokenKind.type),
+          ('>', CodeTokenKind.punctuation),
+          ('&amp;', CodeTokenKind.variable),
+          ('</', CodeTokenKind.punctuation),
+          ('dependency', CodeTokenKind.type),
+          ('>', CodeTokenKind.punctuation),
+        ],
+      );
+      expect(_tokens('a = "b"', 'html'), isEmpty);
+    });
+
+    test('an A2UI reply: JSON and Express', () {
+      expect(
+        _tokens(
+          'Here is a book.\n<a2ui-json>\n'
+              '[{"version": "1.0", "deleteSurface": {"surfaceId": "dune"}}]\n'
+              '</a2ui-json>\n<a2ui>\nroot = BookCard(title="Dune", count=2)\n'
+              '</a2ui>',
+          'a2ui',
+        ),
+        [
+          ('<a2ui-json>', CodeTokenKind.annotation),
+          ('[{', CodeTokenKind.punctuation),
+          ('"version"', CodeTokenKind.key),
+          (':', CodeTokenKind.punctuation),
+          ('"1.0"', CodeTokenKind.string),
+          (',', CodeTokenKind.punctuation),
+          ('"deleteSurface"', CodeTokenKind.key),
+          (':', CodeTokenKind.punctuation),
+          ('{', CodeTokenKind.punctuation),
+          ('"surfaceId"', CodeTokenKind.key),
+          (':', CodeTokenKind.punctuation),
+          ('"dune"', CodeTokenKind.string),
+          ('}}]', CodeTokenKind.punctuation),
+          ('</a2ui-json>', CodeTokenKind.annotation),
+          ('<a2ui>', CodeTokenKind.annotation),
+          ('root', CodeTokenKind.variable),
+          ('=', CodeTokenKind.punctuation),
+          ('BookCard', CodeTokenKind.type),
+          ('(', CodeTokenKind.punctuation),
+          ('title', CodeTokenKind.key),
+          ('=', CodeTokenKind.punctuation),
+          ('"Dune"', CodeTokenKind.string),
+          (',', CodeTokenKind.punctuation),
+          ('count', CodeTokenKind.key),
+          ('=', CodeTokenKind.punctuation),
+          ('2', CodeTokenKind.number),
+          (')', CodeTokenKind.punctuation),
+          ('</a2ui>', CodeTokenKind.annotation),
+        ],
+      );
+    });
+
     test('properties', () {
       expect(_tokens('# c\nserver.port=8080', 'properties'), [
         ('# c', CodeTokenKind.comment),
@@ -198,6 +270,8 @@ void main() {
         (r'a=${b:c},d  # e', 'properties'),
         (r'echo "$A" | grep -v ${B}; ls', 'sh'),
         ("final f = <A<B>>{'k': [1, 2.5e3]}; // c", 'dart'),
+        ('<?xml version="1.0"?>\n<a b=\'c\'><![CDATA[<d>]]></a>', 'xml'),
+        ('<a2ui>\nsurface("s")\nx = A(b=[C(d=1.5)])\n</a2ui>', 'a2ui'),
       ]) {
         expect(
           _of(text, language).map((t) => t.text).join(),
